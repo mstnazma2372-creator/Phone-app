@@ -15,7 +15,15 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build
-        run: gradle assembleDebug --no-daemon -p src
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon -p src > build.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            msg=$(grep -E "^e: |What went wrong|Could not|Execution failed|error:" -A2 build.log | head -30 | tr '\n' ' ' | cut -c1-3500)
+            echo "::error::BUILD ERROR: $msg"
+          fi
+          exit $code
       - uses: actions/upload-artifact@v4
         with:
           name: Phone-APK
