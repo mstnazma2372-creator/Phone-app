@@ -8,23 +8,23 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Unzip project
-        run: unzip -o project.zip -d src
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+        run: |
+          unzip -q project.zip -d src
+          chmod +x src/gradlew
       - name: Build
+        working-directory: src
         run: |
           set +e
-          gradle assembleDebug --no-daemon -p src > build.log 2>&1
+          ./gradlew assembleDebug --no-daemon --console=plain > ../build.log 2>&1
           code=$?
           if [ $code -ne 0 ]; then
-            msg=$(grep -E "^e: |What went wrong|Could not|Execution failed|error:" -A2 build.log | head -30 | tr '\n' ' ' | cut -c1-3500)
+            msg=$(grep -E "^e: |What went wrong|Could not|Execution failed|error:|FAILURE" -A2 ../build.log | head -40 | tr '\n' ' ' | cut -c1-3500)
             echo "::error::BUILD ERROR: $msg"
           fi
           exit $code
       - uses: actions/upload-artifact@v4
         with:
           name: Phone-APK
-          path: src/app/build/outputs/apk/debug/app-debug.apk
+          path: src/app/build/outputs/apk/debug/*.apk
