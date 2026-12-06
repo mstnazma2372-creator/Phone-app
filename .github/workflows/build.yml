@@ -17,7 +17,7 @@ jobs:
         working-directory: src
         run: |
           set +e
-          ./gradlew assembleDebug --no-daemon --console=plain > ../build.log 2>&1
+          ./gradlew assembleRelease --no-daemon --console=plain > ../build.log 2>&1
           code=$?
           if [ $code -ne 0 ]; then
             msg=$(grep -E "^e: |What went wrong|Could not|Execution failed|error:|FAILURE" -A2 ../build.log | head -40 | tr '\n' ' ' | cut -c1-3500)
@@ -27,4 +27,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Phone-APK
-          path: src/app/build/outputs/apk/debug/*.apk
+          path: src/app/build/outputs/apk/release/*.apk
